@@ -1,0 +1,158 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html>
+<head>
+  <title>Accucare Troponin-I Test Animation</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.min.js"></script>
+</head>
+<body>
+<script>
+let stage = 0;
+let timer = 0;
+const stageDuration = 300; // Frames per stage (5 seconds at 60 fps)
+
+function setup() {
+  createCanvas(600, 400);
+  textAlign(CENTER, CENTER);
+  textSize(20);
+  frameRate(60);
+}
+
+function draw() {
+  background(220);
+  timer++;
+
+  if (timer > stageDuration) {
+    stage = (stage + 1) % 5;
+    timer = 0;
+  }
+
+  // Stage 1: Prepare the kit
+  if (stage === 0) {
+    fill(255);
+    rect(100, 50, 400, 300, 20);
+    fill(0);
+    text("Step 1: Prepare the Kit", 300, 100);
+    text("Open the Accucare Troponin-I kit.", 300, 150);
+    text("Check contents: test cassette, lancet, pipette, buffer.", 300, 200);
+    // Draw a test cassette
+    fill(200, 200, 255);
+    rect(250, 250, 100, 50);
+    fill(255);
+    rect(270, 260, 20, 20); // Sample well
+    rect(310, 260, 20, 20); // Result window
+  }
+
+  // Stage 2: Prick finger
+  else if (stage === 1) {
+    fill(255);
+    rect(100, 50, 400, 300, 20);
+    fill(0);
+    text("Step 2: Prick Your Finger", 300, 100);
+    text("Clean finger with alcohol swab.", 300, 150);
+    text("Use lancet to prick fingertip.", 300, 200);
+    // Draw hand and lancet
+    fill(255, 224, 189);
+    ellipse(300, 280, 80, 100); // Hand
+    fill(255, 0, 0);
+    ellipse(300, 280, 10, 10); // Blood drop
+    fill(150);
+    rect(320, 260, 20, 40); // Lancet
+  }
+
+  // Stage 3: Collect blood
+  else if (stage === 2) {
+    fill(255);
+    rect(100, 50, 400, 300, 20);
+    fill(0);
+    text("Step 3: Collect Blood Sample", 300, 100);
+    text("Use pipette to draw blood drop.", 300, 150);
+    text("Ensure enough blood for test.", 300, 200);
+    // Draw pipette and blood
+    fill(255, 224, 189);
+    ellipse(300, 280, 80, 100); // Hand
+    fill(255, 0, 0);
+    ellipse(300, 280, 10, 10); // Blood drop
+    fill(100);
+    rect(320, 260, 10, 50); // Pipette
+  }
+
+  // Stage 4: Apply to cassette
+  else if (stage === 3) {
+    fill(255);
+    rect(100, 50, 400, 300, 20);
+    fill(0);
+    text("Step 4: Apply Sample to Cassette", 300, 100);
+    text("Add blood to sample well.", 300, 150);
+    text("Add buffer solution as instructed.", 300, 200);
+    // Draw cassette and pipette
+    fill(200, 200, 255);
+    rect(250, 250, 100, 50);
+    fill(255);
+    rect(270, 260, 20, 20); // Sample well
+    fill(255, 0, 0);
+    ellipse(280, 270, 10, 10); // Blood in well
+    fill(100);
+    rect(320, 230, 10, 50); // Pipette
+  }
+
+  // Stage 5: Read results
+  else if (stage === 4) {
+    fill(255);
+    rect(100, 50, 400, 300, 20);
+    fill(0);
+    text("Step 5: Read Results", 300, 100);
+    text("Wait 10-15 minutes.", 300, 150);
+    text("Check for lines: 1 line (negative), 2 lines (positive).", 300, 200);
+    text("Consult doctor for any result.", 300, 250);
+    // Draw cassette with result
+    fill(200, 200, 255);
+    rect(250, 270, 100, 50);
+    fill(255);
+    rect(270, 280, 20, 20); // Sample well
+    fill(255, 0, 0);
+    rect(310, 280, 20, 2); // Control line
+    rect(310, 290, 20, 2); // Test line (positive)
+  }
+}
+</script>
+</body>
+</html>
